@@ -25,7 +25,7 @@ export default plugin.defineWindow(ctx => {
   const percent = (n: number) => lang.Number(n / 100, { style: "percent" })
   function duration(label: string) {
     if (label === "limit") return t("limit")
-    const match = /^(Opus |Sonnet )?(\d+(?:\.\d+)?)(h|d)$/.exec(label)
+    const match = /^(.* )?(\d+(?:\.\d+)?)(h|d)$/.exec(label)
     if (!match) return label
     return (match[1] || "") + t(match[3], lang.Number(Number(match[2])))
   }
@@ -74,13 +74,20 @@ export default plugin.defineWindow(ctx => {
 
   function provider(p: Provider) {
     const title = ui.text(p.name, { size: 12, weight: "semibold", w: 48 })
+    const models = p.name === "Claude" ? p.windows.filter(w => w.label.endsWith(" 7d")) : []
+    const summary = p.name === "Google" && p.windows.length
+      ? [p.windows.reduce((a, b) => a.left <= b.left ? a : b)]
+      : p.windows.filter(w => !models.includes(w)).slice(0, 2)
     const row = ui.row({ w: "full", align: "center", gap: 9 }, [
       title, ...(p.error ? [ui.text(t(p.error), { size: 11, color: "text-weak" })]
-        : p.windows.slice(0, p.name === "Google" ? 1 : 2).map(meter)),
+        : summary.map(meter)),
+    ])
+    if (!details && models.length) return ui.col({ w: "full", gap: 5 }, [
+      row, ...models.map(w => ui.row({ w: "full", pl: 57 }, [meter(w)])),
     ])
     if (!details || p.error) return row
     return ui.col({ w: "full", gap: 4 }, [
-      row, ...p.windows.slice(0, 5).map(w =>
+      row, ...p.windows.map(w =>
         ui.row({ w: "full", justify: "between" }, [
           ui.text(`${duration(w.label)} · ${percent(w.left)}`, { size: 11 }),
           ui.text(w.reset ? lang.Date(w.reset, "monthDayTime") : "–", { size: 11, color: "text-weak" }),

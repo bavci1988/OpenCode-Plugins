@@ -1,6 +1,6 @@
 id = "provider-quota-gui"
 name = "Provider Quotas"
-version = "1.1.0"
+version = "1.2.0"
 contract = "1.22"
 entry = "init.ts"
 description = "Shows remaining Codex, Claude Code, and Gemini CLI quotas and reset times in the OpenCode Desktop sidebar."

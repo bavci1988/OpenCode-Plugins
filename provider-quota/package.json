@@ -1,7 +1,7 @@
 {
   "name": "opencode-provider-quota",
   "description": "Track remaining Codex, Claude Code, and Gemini CLI quotas in the OpenCode Desktop sidebar.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "exports": {

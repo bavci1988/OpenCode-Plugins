@@ -62,10 +62,30 @@ async function claude() {
   const t = (await local(".claude/.credentials.json")).claudeAiOauth
   const data = await request("https://api.anthropic.com/api/oauth/usage", t?.accessToken,
     { "anthropic-beta": "oauth-2025-04-20" })
-  return [["5h", data.five_hour], ["7d", data.seven_day],
-    ["Opus 7d", data.seven_day_opus], ["Sonnet 7d", data.seven_day_sonnet]]
-    .map(([label, w]) => quota(label, w?.utilization, Date.parse(w?.resets_at)))
+  const limits = Array.isArray(data.limits) ? data.limits : []
+  function general(label, kind, legacy) {
+    const w = limits.find(item => item?.kind === kind)
+    return quota(label, w?.percent ?? legacy?.utilization, Date.parse(w?.resets_at ?? legacy?.resets_at))
+  }
+  const models = new Map()
+  function weekly(name, used, reset) {
+    const value = quota(`${name} 7d`, used, Date.parse(reset))
+    if (value) models.set(name.toLowerCase(), value)
+  }
+  for (const name of ["Fable", "Opus", "Sonnet"]) {
+    const w = data[`seven_day_${name.toLowerCase()}`]
+    weekly(name, w?.utilization, w?.resets_at)
+  }
+  for (const w of limits) {
+    const name = w?.scope?.model?.display_name
+    if (w?.kind === "weekly_scoped" && typeof name === "string" && name.trim())
+      weekly(name.trim(), w.percent ?? w.percent_precise, w.resets_at)
+  }
+  return [general("5h", "session", data.five_hour), general("7d", "weekly_all", data.seven_day),
+    ...Array.from(models.values()).sort(byLabel)]
 }
+
+const byLabel = (a, b) => a.label.localeCompare(b.label, "en", { sensitivity: "base", numeric: true })
 
 async function google() {
   const t = await local(".gemini/oauth_creds.json")
@@ -75,7 +95,7 @@ async function google() {
   return (data.buckets ?? []).filter(b => Number.isFinite(b.remainingFraction))
     .map(b => quota(String(b.modelId || "Gemini").slice(0, 40),
       (1 - b.remainingFraction) * 100, Date.parse(b.resetTime)))
-    .sort((a, b) => a.left - b.left)
+    .sort(byLabel)
 }
 
 async function load(name, read) {
@@ -90,7 +110,7 @@ async function load(name, read) {
 }
 
 // Coalesce simultaneous requests across windows and project folders.
-const cache = (globalThis.__providerQuotaV2 ??= { until: 0 })
+const cache = (globalThis.__providerQuotaV3 ??= { until: 0 })
 function status() {
   if (Date.now() >= cache.until) {
     cache.until = Date.now() + 60000
@@ -98,7 +118,10 @@ function status() {
       load("OpenAI", openai),
       load("Claude", claude),
       load("Google", google),
-    ]).then(providers => ({ checked: Date.now(), providers: providers.filter(Boolean) }))
+    ]).then(providers => ({
+      checked: Date.now(),
+      providers: providers.filter(Boolean).sort((a, b) => a.name.localeCompare(b.name, "en")),
+    }))
   }
   return cache.pending
 }

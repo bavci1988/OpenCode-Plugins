@@ -11,8 +11,10 @@ The plugin reads existing CLI sign-ins on the **OpenCode server**. If your serve
 | Provider | Sign-in source | What the sidebar shows |
 |---|---|---|
 | OpenAI | Codex with ChatGPT sign-in | Primary and secondary windows, typically five hours and seven days |
-| Claude | Claude Code with OAuth | Five-hour and weekly limits, plus Opus and Sonnet limits in the expanded view when available |
-| Google | Gemini CLI with OAuth | The model with the lowest remaining percentage, plus up to five model quotas in the expanded view |
+| Claude | Claude Code with OAuth | Five-hour and weekly limits, plus separate weekly quotas for Fable, Opus, Sonnet, and other models when reported |
+| Google | Gemini CLI with OAuth | The model with the lowest remaining percentage, plus all reported model quotas in the expanded view |
+
+Providers and model names are sorted alphabetically. Claude's model-specific percentages refer to each model's own weekly allowance. Expand the section to see individual reset times.
 
 Providers without a local token or returning HTTP 401 are hidden. The section disappears when all providers are hidden. Temporary errors appear on the affected provider's row. Bars turn amber at 25% remaining and red at 10%.
 
