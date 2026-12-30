@@ -1,6 +1,8 @@
-import { readFile } from "node:fs/promises"
+import { execFile } from "node:child_process"
+import { mkdir, readFile, writeFile } from "node:fs/promises"
 import { homedir } from "node:os"
-import { join } from "node:path"
+import { basename, dirname, join } from "node:path"
+import { fileURLToPath } from "node:url"
 
 const object = properties => ({
   type: "object", properties, required: Object.keys(properties), additionalProperties: false,
@@ -20,6 +22,10 @@ const contract = {
           }) },
         }) },
       }),
+    },
+    locale: {
+      input: object({ locale: text }),
+      output: object({}),
     },
   },
   events: {},
@@ -109,26 +115,111 @@ async function load(name, read) {
   }
 }
 
+export async function collect() {
+  const providers = await Promise.all([
+    load("OpenAI", openai),
+    load("Claude", claude),
+    load("Google", google),
+  ])
+  return {
+    checked: Date.now(),
+    providers: providers.filter(Boolean).sort((a, b) => a.name.localeCompare(b.name, "en")),
+  }
+}
+
 // Coalesce simultaneous requests across windows and project folders.
 const cache = (globalThis.__providerQuotaV3 ??= { until: 0 })
 function status() {
   if (Date.now() >= cache.until) {
     cache.until = Date.now() + 60000
-    cache.pending = Promise.all([
-      load("OpenAI", openai),
-      load("Claude", claude),
-      load("Google", google),
-    ]).then(providers => ({
-      checked: Date.now(),
-      providers: providers.filter(Boolean).sort((a, b) => a.name.localeCompare(b.name, "en")),
-    }))
+    cache.pending = collect()
   }
   return cache.pending
+}
+
+const here = dirname(fileURLToPath(import.meta.url))
+const languages = ["de", "en", "es", "fr", "it", "ja", "nl", "pl", "zh"]
+export function language(value) {
+  const code = String(value || "").toLowerCase().replace("_", "-").split(/[-.]/)[0]
+  return languages.includes(code) ? code : ""
+}
+
+// The desktop GUI reports its language so /quota in other clients matches it.
+const settings = join(homedir(), ".cache", "opencode-provider-quota.json")
+async function savedLanguage() {
+  try { return language(JSON.parse(await readFile(settings, "utf8")).locale) } catch { return "" }
+}
+async function saveLanguage({ locale }) {
+  const code = language(locale)
+  if (code && code !== await savedLanguage()) {
+    await mkdir(dirname(settings), { recursive: true })
+    await writeFile(settings, JSON.stringify({ locale: code }) + "\n")
+  }
+  return {}
+}
+
+export async function table(snapshot, lang) {
+  const code = language(lang) || "en"
+  const read = async c => JSON.parse(await readFile(join(here, "gui", "locales", `${c}.json`), "utf8"))
+  const words = { ...await read("en"), ...await read(code) }
+  const t = (key, n = "") => String(words[key] ?? key).replace("{{n}}", n)
+  const locale = code === "zh" ? "zh-CN" : code
+  const number = n => new Intl.NumberFormat(locale).format(n)
+  const percent = n => new Intl.NumberFormat(locale, { style: "percent" }).format(n / 100)
+  const date = (n, style) => new Intl.DateTimeFormat(locale, style).format(n)
+  const short = { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }
+  function window(label) {
+    if (label === "limit") return t("limit")
+    const match = /^(\d+(?:\.\d+)?)(h|d)$/.exec(label)
+    return match ? t(match[2], number(Number(match[1]))) : label
+  }
+  const rows = []
+  for (const p of snapshot.providers) {
+    if (p.error) { rows.push([p.name, "", t(p.error), ""]); continue }
+    for (const w of p.windows) {
+      // Claude model limits arrive as "Fable 7d"; show them as "Claude Fable".
+      const model = p.name === "Claude" && /^(.+) (\d+(?:\.\d+)?[hd])$/.exec(w.label)
+      rows.push([model ? `${p.name} ${model[1]}` : p.name, window(model ? model[2] : w.label),
+        percent(w.left), w.reset ? date(w.reset, short) : "–"])
+    }
+  }
+  const title = `${t("chat.title")} · ${t("chat.checked", date(snapshot.checked, { dateStyle: "short", timeStyle: "short" }))}`
+  if (!rows.length) return `${title}\n\n${t("chat.none")}\n`
+  const head = [t("chat.provider"), t("chat.window"), t("chat.left"), t("chat.reset")]
+  const width = s => Array.from(s).reduce((n, c) => n + (/[\u1100-\uffff]/.test(c) ? 2 : 1), 0)
+  const sizes = head.map((_, i) => Math.max(...[head, ...rows].map(r => width(r[i]))))
+  const pad = (s, i) => i === 2 ? " ".repeat(sizes[i] - width(s)) + s : s + " ".repeat(sizes[i] - width(s))
+  const line = r => r.map(pad).join("  ").trimEnd()
+  return [title, "", line(head), sizes.map(n => "─".repeat(n)).join("  "), ...rows.map(line)].join("\n") + "\n"
+}
+
+const quote = s => `"${s.replace(/(["\\$`])/g, "\\$1")}"`
+
+// The plugin API cannot post shell messages, so ask the running server through its own CLI.
+const cli = /^opencode(\.exe)?$/i.test(basename(process.execPath)) ? process.execPath : "opencode"
+function shell(sessionID, command) {
+  const data = JSON.stringify({ command })
+  return new Promise((resolve, reject) =>
+    execFile(cli, ["api", "post", `/api/session/${encodeURIComponent(sessionID)}/shell`, "--data", data],
+      { timeout: 30000, windowsHide: true },
+      (error, stdout, stderr) => error ? reject(new Error(String(stderr || error.message).trim())) : resolve(stdout)))
 }
 
 export default {
   id: "provider-quota",
   async setup(ctx) {
-    await ctx.rpc.register(contract, { status })
+    await ctx.rpc.register(contract, { status, locale: saveLanguage })
+    await ctx.command.transform(editor => {
+      editor.add({
+        name: "quota",
+        description: "Show remaining provider quotas in this chat",
+        execute: async ({ sessionID, prompt }) => {
+          const lang = language(prompt?.text?.trim()) || await savedLanguage()
+            || language(process.env.LC_ALL || process.env.LANG) || "en"
+          // A shell message shows the table in every client without starting a model turn.
+          await shell(sessionID, `node ${quote(join(here, "quota.js"))} ${lang}`)
+        },
+      })
+    })
   },
 }

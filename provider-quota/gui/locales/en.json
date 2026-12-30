@@ -1,6 +1,21 @@
 {
-  "left":"Quota left", "reset":"Left · Resets", "refresh":"Refresh quotas",
-  "h":"{{n}} h", "d":"{{n}} d", "limit":"Limit", "empty":"No quota data",
-  "retry":"Try again later", "denied":"Access denied", "failed":"Request failed",
-  "unavailable":"Quotas unavailable", "offline":"Server offline"
+  "left": "Quota left",
+  "reset": "Left · Resets",
+  "refresh": "Refresh quotas",
+  "h": "{{n}} h",
+  "d": "{{n}} d",
+  "limit": "Limit",
+  "empty": "No quota data",
+  "retry": "Try again later",
+  "denied": "Access denied",
+  "failed": "Request failed",
+  "unavailable": "Quotas unavailable",
+  "offline": "Server offline",
+  "chat.title": "Remaining quotas",
+  "chat.provider": "Provider",
+  "chat.window": "Window",
+  "chat.left": "Left",
+  "chat.reset": "Resets",
+  "chat.checked": "As of {{n}}",
+  "chat.none": "No signed-in provider found"
 }

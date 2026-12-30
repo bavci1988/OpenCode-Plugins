@@ -1,6 +1,21 @@
 {
-  "left":"Pozostały limit", "reset":"Zostało · Reset", "refresh":"Odśwież limity",
-  "h":"{{n}} godz.", "d":"{{n}} dni", "limit":"Limit", "empty":"Brak danych",
-  "retry":"Spróbuj później", "denied":"Odmowa dostępu", "failed":"Błąd pobierania",
-  "unavailable":"Limity niedostępne", "offline":"Serwer offline"
+  "left": "Pozostały limit",
+  "reset": "Zostało · Reset",
+  "refresh": "Odśwież limity",
+  "h": "{{n}} godz.",
+  "d": "{{n}} dni",
+  "limit": "Limit",
+  "empty": "Brak danych",
+  "retry": "Spróbuj później",
+  "denied": "Odmowa dostępu",
+  "failed": "Błąd pobierania",
+  "unavailable": "Limity niedostępne",
+  "offline": "Serwer offline",
+  "chat.title": "Pozostałe limity",
+  "chat.provider": "Dostawca",
+  "chat.window": "Okres",
+  "chat.left": "Pozostało",
+  "chat.reset": "Reset",
+  "chat.checked": "Stan: {{n}}",
+  "chat.none": "Nie znaleziono zalogowanego dostawcy"
 }

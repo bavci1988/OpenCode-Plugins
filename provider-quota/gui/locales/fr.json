@@ -1,6 +1,21 @@
 {
-  "left":"Quota restant", "reset":"Reste · Renouv.", "refresh":"Actualiser les quotas",
-  "h":"{{n}} h", "d":"{{n}} j", "limit":"Limite", "empty":"Aucune donnée",
-  "retry":"Réessayer plus tard", "denied":"Accès refusé", "failed":"Échec de la requête",
-  "unavailable":"Quotas indisponibles", "offline":"Serveur hors ligne"
+  "left": "Quota restant",
+  "reset": "Reste · Renouv.",
+  "refresh": "Actualiser les quotas",
+  "h": "{{n}} h",
+  "d": "{{n}} j",
+  "limit": "Limite",
+  "empty": "Aucune donnée",
+  "retry": "Réessayer plus tard",
+  "denied": "Accès refusé",
+  "failed": "Échec de la requête",
+  "unavailable": "Quotas indisponibles",
+  "offline": "Serveur hors ligne",
+  "chat.title": "Quotas restants",
+  "chat.provider": "Fournisseur",
+  "chat.window": "Période",
+  "chat.left": "Restant",
+  "chat.reset": "Réinitialisation",
+  "chat.checked": "État : {{n}}",
+  "chat.none": "Aucun fournisseur connecté"
 }

@@ -1,6 +1,21 @@
 {
-  "left":"剩余额度", "reset":"剩余 · 重置时间", "refresh":"刷新额度",
-  "h":"{{n}}小时", "d":"{{n}}天", "limit":"限额", "empty":"暂无数据",
-  "retry":"请稍后重试", "denied":"拒绝访问", "failed":"获取失败",
-  "unavailable":"无法获取额度", "offline":"服务器离线"
+  "left": "剩余额度",
+  "reset": "剩余 · 重置时间",
+  "refresh": "刷新额度",
+  "h": "{{n}}小时",
+  "d": "{{n}}天",
+  "limit": "限额",
+  "empty": "暂无数据",
+  "retry": "请稍后重试",
+  "denied": "拒绝访问",
+  "failed": "获取失败",
+  "unavailable": "无法获取额度",
+  "offline": "服务器离线",
+  "chat.title": "剩余配额",
+  "chat.provider": "提供商",
+  "chat.window": "周期",
+  "chat.left": "剩余",
+  "chat.reset": "重置",
+  "chat.checked": "截至 {{n}}",
+  "chat.none": "未找到已登录的提供商"
 }

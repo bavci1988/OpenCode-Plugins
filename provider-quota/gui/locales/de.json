@@ -1,6 +1,21 @@
 {
-  "left":"Kontingent übrig", "reset":"Rest · Reset", "refresh":"Kontingente aktualisieren",
-  "h":"{{n}} h", "d":"{{n}} T", "limit":"Limit", "empty":"Keine Limitdaten",
-  "retry":"Später erneut versuchen", "denied":"Zugriff verweigert", "failed":"Abruf fehlgeschlagen",
-  "unavailable":"Kontingente nicht erreichbar", "offline":"Server offline"
+  "left": "Kontingent übrig",
+  "reset": "Rest · Reset",
+  "refresh": "Kontingente aktualisieren",
+  "h": "{{n}} h",
+  "d": "{{n}} T",
+  "limit": "Limit",
+  "empty": "Keine Limitdaten",
+  "retry": "Später erneut versuchen",
+  "denied": "Zugriff verweigert",
+  "failed": "Abruf fehlgeschlagen",
+  "unavailable": "Kontingente nicht erreichbar",
+  "offline": "Server offline",
+  "chat.title": "Restkontingente",
+  "chat.provider": "Anbieter",
+  "chat.window": "Zeitraum",
+  "chat.left": "Übrig",
+  "chat.reset": "Reset",
+  "chat.checked": "Stand: {{n}}",
+  "chat.none": "Kein angemeldeter Anbieter gefunden"
 }

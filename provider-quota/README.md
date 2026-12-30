@@ -4,6 +4,24 @@ See how much of your usage allowance remains in the lower-left corner of [OpenCo
 
 The sidebar refreshes every five minutes. Click **↻** or run **Refresh quotas** from the command palette to check again. The server caches results for one minute across windows and projects.
 
+## Check quotas in a chat
+
+Run **/quota** in any session, including from the OpenCode mobile app or the web UI. The table appears in the transcript as a shell message, so no model turn runs and no tokens are used.
+
+```text
+Remaining quotas · As of 12/31/26, 12:22 AM
+
+Provider      Window  Left  Resets
+────────────  ──────  ────  ───────────────
+Claude        5 h      90%  12/31, 01:40 AM
+Claude Fable  7 d      99%  01/05, 10:00 AM
+OpenAI        5 h      39%  12/31, 02:39 AM
+```
+
+The table uses the language last reported by OpenCode Desktop. Pass a language code to override it, for example `/quota de`. Without Desktop, it falls back to `LANG` and then English. Like any shell message, the output becomes part of the session context for later prompts.
+
+You can also print the table in a terminal on the server with `node quota.js [language]`.
+
 ## Supported accounts
 
 The plugin reads existing CLI sign-ins on the **OpenCode server**. If your server runs in WSL, sign in to the CLIs inside WSL. The account used by a CLI may differ from the account selected in OpenCode.
@@ -24,6 +42,7 @@ The interface follows the OpenCode language setting. Translations are available 
 
 - OpenCode V2 and OpenCode Desktop with [GUI plugin API](https://opencode.ai/docs/build/plugins/gui) contract 1.22 or later in the 1.x series.
 - A file-based OAuth sign-in for at least one supported CLI. API keys and credentials stored exclusively in a system keychain are unsupported.
+- Node.js 18 or later on the server's `PATH` for `/quota`. The sidebar works without it.
 - Git for the steps below. No build step or additional packages are required.
 
 ## Installation
@@ -86,8 +105,10 @@ An empty `providers` array means no supported login was detected or accepted. If
 
 ## Privacy and limitations
 
-The [server plugin](index.js) reads `~/.codex/auth.json`, `~/.claude/.credentials.json`, and `~/.gemini/oauth_creds.json`. It sends each access token only to its provider's HTTPS usage endpoint. For Google, it includes `GOOGLE_CLOUD_PROJECT` or `GOOGLE_CLOUD_PROJECT_ID` when set. It never writes credentials or refreshes tokens.
+The [server plugin](index.js) reads `~/.codex/auth.json`, `~/.claude/.credentials.json`, and `~/.gemini/oauth_creds.json`. It sends each access token only to its provider's HTTPS usage endpoint. For Google, it includes `GOOGLE_CLOUD_PROJECT` or `GOOGLE_CLOUD_PROJECT_ID` when set. It never writes credentials or refreshes tokens. It stores only the desktop language code in `~/.cache/opencode-provider-quota.json`.
 
 The [desktop plugin](gui/init.ts) receives provider names, quota labels, percentages, timestamps, and error codes. Any client with access to the server's quota RPC can see this information. Install the plugin only on a server you trust.
+
+`/quota` posts its shell message through the server's `opencode api` command. It reaches the background service; a separate `opencode serve` instance is not supported.
 
 Provider endpoints and response formats can change. Live quota retrieval was verified for Codex and Claude Code on OpenCode 2.6.7 in WSL. Gemini CLI support has not been verified against a live account.

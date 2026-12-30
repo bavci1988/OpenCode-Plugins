@@ -115,12 +115,19 @@ export default plugin.defineWindow(ctx => {
       ]))
     },
   })
+  // Lets /quota in the chat use the desktop language, also from the mobile app.
+  function shareLocale() {
+    task.spawn(async () => {
+      try { await server.RpcAsync("provider-quota", "locale", { locale: app.Locale() }, { timeout: 15 }) } catch {}
+    })
+  }
   const register = () => ctx.AddCommand({ id: "refresh", title: t("refresh"), run: refresh })
   let command = register()
   lang.Changed.Connect(() => {
     command.Withdraw()
     command = register()
     changed.Fire()
+    shareLocale()
   })
   server.Connected.Connect(live => {
     ++attempt
@@ -128,7 +135,7 @@ export default plugin.defineWindow(ctx => {
     data = undefined
     error = live ? "" : "offline"
     changed.Fire()
-    if (live) refresh()
+    if (live) { refresh(); shareLocale() }
   })
   setInterval(refresh, 300000)
   refresh()

@@ -1,6 +1,21 @@
 {
-  "left":"残りの利用枠", "reset":"残量・リセット", "refresh":"利用枠を更新",
-  "h":"{{n}}時間", "d":"{{n}}日", "limit":"上限", "empty":"データなし",
-  "retry":"後で再試行", "denied":"アクセス拒否", "failed":"取得失敗",
-  "unavailable":"利用枠を取得できません", "offline":"サーバーはオフラインです"
+  "left": "残りの利用枠",
+  "reset": "残量・リセット",
+  "refresh": "利用枠を更新",
+  "h": "{{n}}時間",
+  "d": "{{n}}日",
+  "limit": "上限",
+  "empty": "データなし",
+  "retry": "後で再試行",
+  "denied": "アクセス拒否",
+  "failed": "取得失敗",
+  "unavailable": "利用枠を取得できません",
+  "offline": "サーバーはオフラインです",
+  "chat.title": "残りのクォータ",
+  "chat.provider": "プロバイダー",
+  "chat.window": "期間",
+  "chat.left": "残り",
+  "chat.reset": "リセット",
+  "chat.checked": "{{n}} 時点",
+  "chat.none": "サインイン済みのプロバイダーがありません"
 }
