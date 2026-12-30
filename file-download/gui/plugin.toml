@@ -1,0 +1,7 @@
+id = "file-download-gui"
+name = "File Download"
+version = "1.0.1"
+contract = "1.15"
+entry = "init.js"
+description = "Shows files offered by the assistant below its reply, each with a Download button."
+capabilities = ["server-rpc", "workspace-write"]
