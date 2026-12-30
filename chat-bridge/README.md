@@ -1,28 +1,28 @@
 # chat-bridge
 
-Ein Plugin für [OpenCode](https://opencode.ai), mit dem sich Chats (Sessions) gegenseitig finden, lesen und benachrichtigen können, auch wenn sie mit verschiedenen Modellen laufen, z. B. Claude, Codex und Gemini.
+A plugin for [OpenCode](https://opencode.ai) that lets chats (sessions) find, read and message each other, even when they run on different models such as Claude, Codex and Gemini.
 
-OpenCode bringt dafür nur Subagenten mit, also Unter-Chats eines Chats. `chat-bridge` verbindet eigenständige Chats miteinander.
+Out of the box, OpenCode only offers subagents, which are child chats of a single chat. `chat-bridge` connects independent chats.
 
-## Funktionen
+## Features
 
-| Werkzeug | Zweck | Parameter |
+| Tool | Purpose | Parameters |
 |---|---|---|
-| `chats_list` | Listet andere Chats mit ID, Titel, Modell, Ordner und Status | `search`, `all_folders` (Standard: `false`) |
-| `chats_read` | Liest die letzten Nachrichten eines Chats, ohne ihn zu stören | `session_id`, `count` (1–30, Standard: 6) |
-| `chats_send` | Schickt einem Chat eine Nachricht und weckt ihn | `session_id`, `message`, `want_answer` (Standard: `true`) |
+| `chats_list` | Lists other chats with ID, title, model, folder and status | `search`, `all_folders` (default: `false`) |
+| `chats_read` | Reads the latest messages of a chat without disturbing it | `session_id`, `count` (1–30, default: 6) |
+| `chats_send` | Sends a message to a chat and wakes it | `session_id`, `message`, `want_answer` (default: `true`) |
 
-Die Antwort des anderen Chats wird automatisch als neue Nachricht zurückgeliefert. Arbeitet der Ziel-Chat gerade, erreicht ihn die Nachricht vor seinem nächsten Modellaufruf.
+The other chat's answer is delivered back automatically as a new message. If the target chat is busy, the message reaches it before its next model call.
 
-## Voraussetzungen
+## Requirements
 
-- OpenCode **V2**, entwickelt und getestet mit 2.6.7. Mit V1 funktioniert das Plugin nicht.
-- Keine weiteren Abhängigkeiten.
-- Alle beteiligten Chats laufen auf demselben OpenCode-Server. OpenCode unter Windows und OpenCode in WSL sind zwei getrennte Server.
+- OpenCode **V2**, developed and tested with 2.6.7. The plugin does not work with V1.
+- No other dependencies.
+- All chats involved must run on the same OpenCode server. OpenCode on Windows and OpenCode in WSL are two separate servers.
 
 ## Installation
 
-Die Datei `chat-bridge.js` gehört in den Plugin-Ordner von OpenCode.
+The file `chat-bridge.js` goes into OpenCode's plugin folder.
 
 **Linux, macOS, WSL**
 
@@ -39,35 +39,36 @@ New-Item -ItemType Directory -Force "$HOME\.config\opencode\plugins" | Out-Null
 Invoke-WebRequest "https://raw.githubusercontent.com/bavci1988/OpenCode-Plugins/main/chat-bridge/chat-bridge.js" -OutFile "$HOME\.config\opencode\plugins\chat-bridge.js"
 ```
 
-**Nur für ein Projekt:** Lege die Datei stattdessen in `.opencode/plugins/` im Projektordner ab.
+**For a single project only:** put the file into `.opencode/plugins/` in the project folder instead.
 
-**Prüfen**
+**Verify**
 
 ```bash
 opencode plugin list
 ```
 
-In der Liste sollte `chat-bridge` stehen. OpenCode lädt neue Plugins normalerweise von selbst. Falls nicht, hilft `opencode service restart` (unterbricht laufende Chats).
+The list should contain `chat-bridge`. OpenCode normally picks up new plugins on its own. If it does not, run `opencode service restart` (this interrupts running chats).
 
-**Aktualisieren:** Installationsbefehl erneut ausführen.
-**Entfernen:** `chat-bridge.js` aus dem Plugin-Ordner löschen.
+**Update:** run the installation command again.
 
-## Verwendung
+**Uninstall:** delete `chat-bridge.js` from the plugin folder.
 
-Gib deinen Chats klare Titel und schreib einfach, was du möchtest:
+## Usage
 
-- „Liste meine anderen Chats auf.“
-- „Liste meine Chats in allen Ordnern auf.“
-- „Lies nach, was der Chat ‚Backend‘ zuletzt gemacht hat.“
-- „Schick dem Chat ‚Backend‘ eine Zusammenfassung und bitte ihn um ein Review.“
-- „Sag dem Chat ‚Frontend‘ Bescheid, dass die API fertig ist. Eine Antwort brauche ich nicht.“
+Give your chats clear titles and simply write what you want:
 
-## Sicherheit und Datenschutz
+- "List my other chats."
+- "List my chats in all folders."
+- "Check what the 'Backend' chat did last."
+- "Send the 'Backend' chat a summary and ask it for a review."
+- "Tell the 'Frontend' chat that the API is ready. I don't need an answer."
 
-- **Rechte:** Der Ziel-Chat arbeitet mit seinen eigenen Rechten. Nachrichten sind als „von einem anderen Chat, nicht vom Nutzer“ gekennzeichnet. Das ist ein Hinweis an das Modell, keine technische Sperre.
-- **Datenweitergabe:** Gesendete und gelesene Inhalte gehen an den Modellanbieter des jeweils empfangenden Chats. So kann z. B. Inhalt aus einem Claude-Chat bei OpenAI oder Google landen.
-- **Zugriff:** `chats_list` und `chats_read` fragen nicht nach und erreichen auch Chats anderer Projektordner.
-- **Senden nur nach Bestätigung:** Standardmäßig wird ohne Rückfrage gesendet. Mit dieser Regel in der `opencode.jsonc` fragt OpenCode jedes Mal nach:
+## Security and privacy
+
+- **Permissions:** The target chat works with its own permissions. Messages are marked as coming from another chat, not from the user. This is a hint to the model, not a technical barrier.
+- **Data sharing:** Content that is sent or read goes to the model provider of the receiving chat. For example, content from a Claude chat can end up at OpenAI or Google.
+- **Access:** `chats_list` and `chats_read` do not ask for permission and can also reach chats in other project folders.
+- **Confirm before sending:** By default, messages are sent without asking. With this rule in your `opencode.jsonc`, OpenCode asks every time:
 
 ```jsonc
 {
@@ -77,26 +78,26 @@ Gib deinen Chats klare Titel und schreib einfach, was du möchtest:
 }
 ```
 
-## Grenzen
+## Limits
 
-- Zwischen zwei Chats sind höchstens 10 Nachrichten in 30 Minuten möglich. Das verhindert Endlosschleifen.
-- Auf eine Antwort wird höchstens 2 Stunden gewartet.
-- Antworten werden nach 12.000 Zeichen gekürzt.
-- Startet OpenCode neu, während eine Antwort aussteht, wird sie nicht mehr automatisch zugestellt. Sie lässt sich mit `chats_read` nachlesen.
-- `chats_list` zeigt die 50 neuesten Chats, ohne archivierte Chats und Subagenten.
-- Jede Nachricht verbraucht Kontingent beim jeweiligen Modellanbieter.
+- At most 10 messages between two chats within 30 minutes. This prevents endless loops.
+- The plugin waits at most 2 hours for an answer.
+- Answers are truncated after 12,000 characters.
+- If OpenCode restarts while an answer is pending, the answer is no longer delivered automatically. You can still read it with `chats_read`.
+- `chats_list` shows the 50 most recent chats, excluding archived chats and subagents.
+- Every message uses up quota with the respective model provider.
 
-Die ersten drei Werte stehen als Konstanten am Anfang von `chat-bridge.js` und lassen sich dort ändern.
+The values of the first three limits are constants at the top of `chat-bridge.js` and can be changed there.
 
-## Fehlerbehebung
+## Troubleshooting
 
-| Problem | Lösung |
+| Problem | Solution |
 |---|---|
-| Werkzeuge fehlen | Mit `opencode plugin list` prüfen, ob das Plugin geladen ist, sonst `opencode service restart` |
-| Chat wird nicht gefunden | „in allen Ordnern“ dazusagen; prüfen, ob beide Chats auf demselben Server laufen |
-| `Limit reached` | 30 Minuten warten oder `MAX_SENDS` erhöhen |
-| Antwort kommt nicht | Prüfen, ob der Ziel-Chat auf eine Freigabe wartet |
+| Tools are missing | Check with `opencode plugin list` that the plugin is loaded, otherwise run `opencode service restart` |
+| Chat is not found | Ask for chats "in all folders"; check that both chats run on the same server |
+| `Limit reached` | Wait 30 minutes or increase `MAX_SENDS` |
+| No answer arrives | Check whether the target chat is waiting for a permission |
 
-## Lizenz
+## License
 
 [MIT](../LICENSE)
