@@ -1,0 +1,6 @@
+{
+  "left":"Quota left", "reset":"Left · Resets", "refresh":"Refresh quotas",
+  "h":"{{n}} h", "d":"{{n}} d", "limit":"Limit", "empty":"No quota data",
+  "retry":"Try again later", "denied":"Access denied", "failed":"Request failed",
+  "unavailable":"Quotas unavailable", "offline":"Server offline"
+}

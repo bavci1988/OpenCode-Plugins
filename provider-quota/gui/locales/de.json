@@ -1,0 +1,6 @@
+{
+  "left":"Kontingent übrig", "reset":"Rest · Reset", "refresh":"Kontingente aktualisieren",
+  "h":"{{n}} h", "d":"{{n}} T", "limit":"Limit", "empty":"Keine Limitdaten",
+  "retry":"Später erneut versuchen", "denied":"Zugriff verweigert", "failed":"Abruf fehlgeschlagen",
+  "unavailable":"Kontingente nicht erreichbar", "offline":"Server offline"
+}

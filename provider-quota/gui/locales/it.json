@@ -1,0 +1,6 @@
+{
+  "left":"Quota residua", "reset":"Residuo · Reset", "refresh":"Aggiorna quote",
+  "h":"{{n}} h", "d":"{{n}} g", "limit":"Limite", "empty":"Nessun dato",
+  "retry":"Riprova più tardi", "denied":"Accesso negato", "failed":"Richiesta fallita",
+  "unavailable":"Quote non disponibili", "offline":"Server offline"
+}

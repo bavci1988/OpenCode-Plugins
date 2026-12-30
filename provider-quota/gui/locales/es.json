@@ -1,0 +1,6 @@
+{
+  "left":"Cuota restante", "reset":"Resto · Reinicio", "refresh":"Actualizar cuotas",
+  "h":"{{n}} h", "d":"{{n}} d", "limit":"Límite", "empty":"Sin datos de cuota",
+  "retry":"Reintentar más tarde", "denied":"Acceso denegado", "failed":"Error de consulta",
+  "unavailable":"Cuotas no disponibles", "offline":"Servidor sin conexión"
+}

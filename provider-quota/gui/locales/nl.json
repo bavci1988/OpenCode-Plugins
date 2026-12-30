@@ -1,0 +1,6 @@
+{
+  "left":"Resterend quotum", "reset":"Over · Reset", "refresh":"Quota vernieuwen",
+  "h":"{{n}} u", "d":"{{n}} d", "limit":"Limiet", "empty":"Geen gegevens",
+  "retry":"Probeer later opnieuw", "denied":"Toegang geweigerd", "failed":"Ophalen mislukt",
+  "unavailable":"Quota niet beschikbaar", "offline":"Server offline"
+}

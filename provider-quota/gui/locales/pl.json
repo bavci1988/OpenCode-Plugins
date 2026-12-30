@@ -1,0 +1,6 @@
+{
+  "left":"Pozostały limit", "reset":"Zostało · Reset", "refresh":"Odśwież limity",
+  "h":"{{n}} godz.", "d":"{{n}} dni", "limit":"Limit", "empty":"Brak danych",
+  "retry":"Spróbuj później", "denied":"Odmowa dostępu", "failed":"Błąd pobierania",
+  "unavailable":"Limity niedostępne", "offline":"Serwer offline"
+}
