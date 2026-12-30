@@ -6,21 +6,17 @@ The sidebar refreshes every five minutes. Click **↻** or run **Refresh quotas*
 
 ## Check quotas in a chat
 
-Run **/quota** in any session, including from the OpenCode mobile app or the web UI. The table appears in the transcript as a shell message, so no model turn runs and no tokens are used.
+Run **/quota** in any session, including from the OpenCode mobile app or the web UI. The server collects the quotas and hands a ready-made Markdown table to the session. The active model repeats it as its reply, so it appears in every client:
 
-```text
-Remaining quotas · As of 12/31/26, 12:22 AM
+| Provider | Window | Left | Resets |
+|---|---|---:|---|
+| Claude | 5 h | 90% | 12/31, 01:40 AM |
+| Claude Fable | 7 d | 99% | 01/05, 10:00 AM |
+| OpenAI | 5 h | 39% | 12/31, 02:39 AM |
 
-Provider      Window  Left  Resets
-────────────  ──────  ────  ───────────────
-Claude        5 h      90%  12/31, 01:40 AM
-Claude Fable  7 d      99%  01/05, 10:00 AM
-OpenAI        5 h      39%  12/31, 02:39 AM
-```
+Plugins cannot write to the transcript directly, so each call costs one short model turn. The numbers come from the plugin, not from the model. The table uses the language last reported by OpenCode Desktop. Pass a language code to override it, for example `/quota de`. Without Desktop, it falls back to `LANG` and then English.
 
-The table uses the language last reported by OpenCode Desktop. Pass a language code to override it, for example `/quota de`. Without Desktop, it falls back to `LANG` and then English. Like any shell message, the output becomes part of the session context for later prompts.
-
-You can also print the table in a terminal on the server with `node quota.js [language]`.
+To print the same data in a terminal on the server, run `node quota.js [language]` (Node.js 18 or later).
 
 ## Supported accounts
 
@@ -42,7 +38,6 @@ The interface follows the OpenCode language setting. Translations are available 
 
 - OpenCode V2 and OpenCode Desktop with [GUI plugin API](https://opencode.ai/docs/build/plugins/gui) contract 1.22 or later in the 1.x series.
 - A file-based OAuth sign-in for at least one supported CLI. API keys and credentials stored exclusively in a system keychain are unsupported.
-- Node.js 18 or later on the server's `PATH` for `/quota`. The sidebar works without it.
 - Git for the steps below. No build step or additional packages are required.
 
 ## Installation
@@ -109,6 +104,6 @@ The [server plugin](index.js) reads `~/.codex/auth.json`, `~/.claude/.credential
 
 The [desktop plugin](gui/init.ts) receives provider names, quota labels, percentages, timestamps, and error codes. Any client with access to the server's quota RPC can see this information. Install the plugin only on a server you trust.
 
-`/quota` posts its shell message through the server's `opencode api` command. It reaches the background service; a separate `opencode serve` instance is not supported.
+`/quota` adds the same information to the session, where the selected model provider receives it.
 
 Provider endpoints and response formats can change. Live quota retrieval was verified for Codex and Claude Code on OpenCode 2.6.7 in WSL. Gemini CLI support has not been verified against a live account.
